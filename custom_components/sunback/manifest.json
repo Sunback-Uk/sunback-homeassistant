@@ -1,0 +1,13 @@
+{
+  "domain": "sunback",
+  "name": "SunBack",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [],
+  "after_dependencies": ["recorder"],
+  "documentation": "https://sunback.co.uk/#help",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "requirements": [],
+  "version": "0.1.0"
+}

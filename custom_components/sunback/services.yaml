@@ -1,0 +1,22 @@
+control:
+  fields:
+    kind:
+      required: true
+      selector:
+        select:
+          options: ["charge", "use", "pause", "put_back", "end"]
+    pct:
+      selector:
+        number:
+          min: 0
+          max: 100
+          unit_of_measurement: "%"
+    duration:
+      default: hour
+      selector:
+        select:
+          options: ["hour", "slot", "keep", "today"]
+    entry_id:
+      selector:
+        config_entry:
+          integration: sunback

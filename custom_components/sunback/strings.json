@@ -1,0 +1,39 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SunBack",
+        "description": "Paste the key you made in SunBack: Settings › Home Assistant. You need SunBack Pro.",
+        "data": { "key": "SunBack key" }
+      },
+      "reauth_confirm": {
+        "title": "New SunBack key",
+        "description": "SunBack doesn't accept the old key any more (it was revoked or replaced). Make a new one in SunBack's Settings › Home Assistant and paste it here.",
+        "data": { "key": "SunBack key" }
+      }
+    },
+    "error": {
+      "invalid_key": "SunBack doesn't recognise that key. Copy it again from Settings › Home Assistant, or make a new one.",
+      "not_pro": "Home Assistant is part of SunBack Pro.",
+      "wait": "SunBack was asked with this key under a minute ago. Try again in a minute.",
+      "cannot_connect": "Couldn't reach SunBack. Check your internet connection and try again.",
+      "other_member": "That key is for a different SunBack account."
+    },
+    "abort": {
+      "already_configured": "This SunBack account is already set up.",
+      "reauth_successful": "The new key works."
+    }
+  },
+  "services": {
+    "control": {
+      "name": "Control",
+      "description": "A change to your battery through SunBack's Control. Works only once SunBack opens Control to members.",
+      "fields": {
+        "kind": { "name": "Change", "description": "charge, use, pause, put_back (your original settings) or end (put back now)" },
+        "pct": { "name": "Battery %", "description": "For charge and use: the battery level" },
+        "duration": { "name": "How long", "description": "hour, slot (to the end of this time slot), keep (until you put it back) or today" },
+        "entry_id": { "name": "SunBack account", "description": "Only if you have more than one" }
+      }
+    }
+  }
+}

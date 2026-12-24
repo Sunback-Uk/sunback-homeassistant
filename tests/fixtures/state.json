@@ -1,0 +1,253 @@
+{
+  "ok": true,
+  "brand": "foxess",
+  "live": {
+    "solar_kw": 2.84,
+    "house_kw": 1.31,
+    "battery_pct": 64,
+    "battery_kw": -1.12,
+    "grid_import_kw": 0,
+    "grid_export_kw": 0.41,
+    "pv1_kw": 1.7,
+    "pv2_kw": 1.14,
+    "battery_temp_c": 17.4,
+    "age": 60,
+    "at": "2026-12-23T11:59:00.000Z",
+    "quiet": false,
+    "status": "ok",
+    "today": {
+      "solar_kwh": 6.2,
+      "used_kwh": 9.4,
+      "bought_kwh": 5.1,
+      "exported_kwh": 0.8,
+      "at": "2026-12-23T11:45:00.000Z"
+    }
+  },
+  "money": {
+    "saved_today": 2.26,
+    "saved_today_at": "2026-12-23T11:45:00.000Z",
+    "month_saving": 37.21,
+    "saved_to_date": 287.56,
+    "payback_pct": 4.1,
+    "left_to_pay_back": 6712.44,
+    "cost": 7000
+  },
+  "history": {
+    "days": [
+      {
+        "day": "2026-12-01",
+        "solar_kwh": 2,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-02",
+        "solar_kwh": 3.3,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-03",
+        "solar_kwh": 4.6,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-04",
+        "solar_kwh": 5.9,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-05",
+        "solar_kwh": 7.2,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-06",
+        "solar_kwh": 2,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-07",
+        "solar_kwh": 3.3,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-08",
+        "solar_kwh": 4.6,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-09",
+        "solar_kwh": 5.9,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-10",
+        "solar_kwh": 7.2,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-11",
+        "solar_kwh": 2,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-12",
+        "solar_kwh": 3.3,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-13",
+        "solar_kwh": 4.6,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-14",
+        "solar_kwh": 5.9,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-15",
+        "solar_kwh": 7.2,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-16",
+        "solar_kwh": 2,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-17",
+        "solar_kwh": 3.3,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-18",
+        "solar_kwh": 4.6,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-19",
+        "solar_kwh": 5.9,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-20",
+        "solar_kwh": 7.2,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-21",
+        "solar_kwh": 2,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      },
+      {
+        "day": "2026-12-22",
+        "solar_kwh": 3.3,
+        "used_kwh": 13.1,
+        "bought_kwh": 9.2,
+        "exported_kwh": 0.4,
+        "saved": 2.19
+      }
+    ],
+    "months": [
+      {
+        "month": "2026-09",
+        "solar_kwh": 420.4,
+        "used_kwh": 390,
+        "bought_kwh": 120,
+        "exported_kwh": 150,
+        "saved": 108.98
+      },
+      {
+        "month": "2026-10",
+        "solar_kwh": 260.2,
+        "used_kwh": 400,
+        "bought_kwh": 210,
+        "exported_kwh": 70,
+        "saved": 83.23
+      },
+      {
+        "month": "2026-11",
+        "solar_kwh": 118,
+        "used_kwh": 420,
+        "bought_kwh": 330,
+        "exported_kwh": 22.4,
+        "saved": 58.13
+      },
+      {
+        "month": "2026-12",
+        "solar_kwh": 61.3,
+        "used_kwh": 300,
+        "bought_kwh": 260,
+        "exported_kwh": 8,
+        "saved": 37.21
+      }
+    ]
+  },
+  "note": null,
+  "member": "0a8ca5e3",
+  "control": false,
+  "poll_seconds": 65
+}
