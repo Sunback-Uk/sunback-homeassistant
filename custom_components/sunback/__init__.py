@@ -6,6 +6,8 @@ once SunBack opens Control to members.
 """
 from __future__ import annotations
 
+import logging
+
 import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
@@ -27,6 +29,8 @@ CONTROL_SCHEMA = vol.Schema({
     vol.Optional("entry_id"): cv.string,
 })
 
+_LOGGER = logging.getLogger(__name__)
+
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     coordinator = SunBackCoordinator(hass, SunBackApi(async_get_clientsession(hass), entry.data[CONF_KEY]))
@@ -41,6 +45,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 write_history(hass, coordinator.data)
             except ImportError:  # no recorder
                 pass
+            except Exception:  # noqa: BLE001  statistics are extra: never stop the sensors working
+                _LOGGER.exception("Couldn't write SunBack's History to statistics")
     history()
     entry.async_on_unload(coordinator.async_add_listener(history))
 
