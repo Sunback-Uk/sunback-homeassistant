@@ -1,6 +1,7 @@
 """Asks SunBack for the member's figures once a minute or so (SunBack allows one call a minute per key)."""
 from __future__ import annotations
 
+import asyncio
 import logging
 from typing import Any
 
@@ -25,7 +26,15 @@ class SunBackCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     async def _async_update_data(self) -> dict[str, Any]:
         try:
-            data = await self.api.state()
+            try:
+                data = await self.api.state()
+            except SunBackWait as err:
+                if self.data is not None:
+                    raise
+                # First figures straight after setting up: checking the key used this minute's call, so wait it out
+                # once (at most a minute) rather than failing the setup
+                await asyncio.sleep(min(max(err.retry, 1), 61))
+                data = await self.api.state()
         except SunBackAuthError as err:
             # Revoked, replaced by a new key, or wrong: Home Assistant asks the member for the new one
             raise ConfigEntryAuthFailed("SunBack doesn't accept this key any more. Make a new one in SunBack's Settings › Home Assistant.") from err
