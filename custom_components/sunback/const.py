@@ -2,6 +2,12 @@
 
 DOMAIN = "sunback"
 NAME = "SunBack"
+VERSION = "0.1.4"  # as manifest.json; also makes browsers fetch the icons again after an update
+
+# SunBack's own icons and the SunBack Live card (frontend/), served by Home Assistant and loaded with its pages, so
+# members add nothing by hand
+STATIC_URL = "/sunback_static"
+FRONTEND_FILES = ("sunback-icons.js", "sunback-live-card.js")
 
 # SunBack's ha function. The publishable key is public by design (it's in SunBack's web app, web/config.js) and
 # only lets requests reach the function; the member's own SunBack key (x-sunback-key) is what's checked.

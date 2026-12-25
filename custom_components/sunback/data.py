@@ -35,7 +35,8 @@ class Sensor:
     device_class: str | None
     state_class: str | None
     value: Callable[[dict[str, Any] | None], Any]
-    icon: str | None = None
+    # sunback:<name> from frontend/sunback-icons.js (the app's own drawings), or one worked out from the figures
+    icon: str | Callable[[dict[str, Any] | None], str] | None = None
     attrs: Callable[[dict[str, Any] | None], dict[str, Any]] | None = None
 
 
@@ -47,33 +48,47 @@ def _history_attrs(part: str) -> Callable[[dict[str, Any] | None], dict[str, Any
     return f
 
 
+def _sun(*path: str) -> Callable[[dict[str, Any] | None], str]:
+    """The sun, or the moon while there's no solar (as Live's power flow)."""
+    return lambda s: "sunback:night" if _get(s, *path) == 0 else "sunback:solar"
+
+
+def _battery(state: dict[str, Any] | None) -> str:
+    """Charging (below 0), powering the home (above 0), or still: the icons on Control's tiles."""
+    kw = _get(state, "live", "battery_kw")
+    if kw is None:
+        return "sunback:battery"
+    return "sunback:charge" if kw < 0 else "sunback:battery-use" if kw > 0 else "sunback:pause"
+
+
 SENSORS: tuple[Sensor, ...] = (
     # Live
-    Sensor("solar_power", "Solar", "kW", "power", "measurement", lambda s: _get(s, "live", "solar_kw")),
-    Sensor("battery_level", "Battery", "%", "battery", "measurement", lambda s: _get(s, "live", "battery_pct")),
+    Sensor("solar_power", "Solar", "kW", "power", "measurement", lambda s: _get(s, "live", "solar_kw"), _sun("live", "solar_kw")),
+    Sensor("battery_level", "Battery", "%", "battery", "measurement", lambda s: _get(s, "live", "battery_pct"), "sunback:battery"),
     # Below 0 is charging, above 0 is powering the home
-    Sensor("battery_power", "Battery power", "kW", "power", "measurement", lambda s: _get(s, "live", "battery_kw")),
-    Sensor("grid_import", "Grid import", "kW", "power", "measurement", lambda s: _get(s, "live", "grid_import_kw")),
-    Sensor("grid_export", "Grid export", "kW", "power", "measurement", lambda s: _get(s, "live", "grid_export_kw")),
-    Sensor("house_power", "House use", "kW", "power", "measurement", lambda s: _get(s, "live", "house_kw")),
-    # Each string (systems with two); 0 at night. Battery temperature: Sunsynk and GivEnergy (Fox doesn't report it)
-    Sensor("pv1_power", "PV1", "kW", "power", "measurement", lambda s: _get(s, "live", "pv1_kw")),
-    Sensor("pv2_power", "PV2", "kW", "power", "measurement", lambda s: _get(s, "live", "pv2_kw")),
+    Sensor("battery_power", "Battery power", "kW", "power", "measurement", lambda s: _get(s, "live", "battery_kw"), _battery),
+    Sensor("grid_import", "Grid import", "kW", "power", "measurement", lambda s: _get(s, "live", "grid_import_kw"), "sunback:grid"),
+    Sensor("grid_export", "Grid export", "kW", "power", "measurement", lambda s: _get(s, "live", "grid_export_kw"), "sunback:grid"),
+    Sensor("house_power", "House use", "kW", "power", "measurement", lambda s: _get(s, "live", "house_kw"), "sunback:home"),
+    # Each string (systems with two); 0 at night. Battery temperature: Sunsynk and GivEnergy (Fox doesn't report it);
+    # Home Assistant's thermometer, as SunBack has no drawing of its own for it
+    Sensor("pv1_power", "PV1", "kW", "power", "measurement", lambda s: _get(s, "live", "pv1_kw"), _sun("live", "pv1_kw")),
+    Sensor("pv2_power", "PV2", "kW", "power", "measurement", lambda s: _get(s, "live", "pv2_kw"), _sun("live", "pv2_kw")),
     Sensor("battery_temperature", "Battery temperature", "°C", "temperature", "measurement", lambda s: _get(s, "live", "battery_temp_c")),
-    Sensor("live_age", "Live figures age", "s", "duration", "measurement", lambda s: _get(s, "live", "age"), "mdi:timer-sand",
+    Sensor("live_age", "Live figures age", "s", "duration", "measurement", lambda s: _get(s, "live", "age"), "sunback:flow",
            lambda s: {"read_at": _get(s, "live", "at"), "no_new_data": _get(s, "live", "quiet"), "note": _get(s, "note")}),
-    Sensor("solar_today", "Solar today", "kWh", "energy", "total_increasing", lambda s: _get(s, "live", "today", "solar_kwh"), None,
+    Sensor("solar_today", "Solar today", "kWh", "energy", "total_increasing", lambda s: _get(s, "live", "today", "solar_kwh"), "sunback:solar",
            lambda s: {"totals_at": _get(s, "live", "today", "at")}),
     # Money
-    Sensor("saved_today", "Saved today", "GBP", "monetary", "total", lambda s: _get(s, "money", "saved_today"), None,
+    Sensor("saved_today", "Saved today", "GBP", "monetary", "total", lambda s: _get(s, "money", "saved_today"), "sunback:payback",
            lambda s: {"totals_at": _get(s, "money", "saved_today_at")}),
-    Sensor("month_saving", "This month’s saving", "GBP", "monetary", "total", lambda s: _get(s, "money", "month_saving")),
-    Sensor("saved_to_date", "Saved to date", "GBP", "monetary", "total", lambda s: _get(s, "money", "saved_to_date")),
-    Sensor("payback", "Payback", "%", None, "measurement", lambda s: _get(s, "money", "payback_pct"), "mdi:solar-power-variant"),
-    Sensor("left_to_pay_back", "Left to pay back", "GBP", "monetary", "total", lambda s: _get(s, "money", "left_to_pay_back")),
+    Sensor("month_saving", "This month’s saving", "GBP", "monetary", "total", lambda s: _get(s, "money", "month_saving"), "sunback:payback"),
+    Sensor("saved_to_date", "Saved to date", "GBP", "monetary", "total", lambda s: _get(s, "money", "saved_to_date"), "sunback:payback"),
+    Sensor("payback", "Payback", "%", None, "measurement", lambda s: _get(s, "money", "payback_pct"), "sunback:payback"),
+    Sensor("left_to_pay_back", "Left to pay back", "GBP", "monetary", "total", lambda s: _get(s, "money", "left_to_pay_back"), "sunback:payback"),
     # History: the last whole day and month (all of them go into statistics)
-    Sensor("yesterday_saving", "Yesterday’s saving", "GBP", "monetary", None, lambda s: _last(s, "days", "saved"), None, _history_attrs("days")),
-    Sensor("yesterday_solar", "Yesterday’s solar", "kWh", "energy", None, lambda s: _last(s, "days", "solar_kwh"), None, _history_attrs("days")),
+    Sensor("yesterday_saving", "Yesterday’s saving", "GBP", "monetary", None, lambda s: _last(s, "days", "saved"), "sunback:history", _history_attrs("days")),
+    Sensor("yesterday_solar", "Yesterday’s solar", "kWh", "energy", None, lambda s: _last(s, "days", "solar_kwh"), "sunback:solar", _history_attrs("days")),
 )
 
 
@@ -84,8 +99,8 @@ def last_month(state: dict[str, Any] | None, today: str) -> dict[str, Any] | Non
 
 
 MONTH_SENSORS: tuple[Sensor, ...] = (
-    Sensor("last_month_saving", "Last month’s saving", "GBP", "monetary", None, lambda s: (last_month(s, _today()) or {}).get("saved")),
-    Sensor("last_month_solar", "Last month’s solar", "kWh", "energy", None, lambda s: (last_month(s, _today()) or {}).get("solar_kwh")),
+    Sensor("last_month_saving", "Last month’s saving", "GBP", "monetary", None, lambda s: (last_month(s, _today()) or {}).get("saved"), "sunback:history"),
+    Sensor("last_month_solar", "Last month’s solar", "kWh", "energy", None, lambda s: (last_month(s, _today()) or {}).get("solar_kwh"), "sunback:solar"),
 )
 
 

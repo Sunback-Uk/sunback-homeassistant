@@ -7,6 +7,7 @@ once SunBack opens Control to members.
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 
 import voluptuous as vol
 from homeassistant.config_entries import ConfigEntry
@@ -17,7 +18,7 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import SunBackApi, SunBackError, SunBackRefused
-from .const import CONF_KEY, CONTROL_DURATIONS, CONTROL_KINDS, DOMAIN
+from .const import CONF_KEY, CONTROL_DURATIONS, CONTROL_KINDS, DOMAIN, FRONTEND_FILES, STATIC_URL, VERSION
 from .coordinator import SunBackCoordinator
 
 PLATFORMS = [Platform.SENSOR]
@@ -32,7 +33,25 @@ CONTROL_SCHEMA = vol.Schema({
 _LOGGER = logging.getLogger(__name__)
 
 
+async def _frontend(hass: HomeAssistant) -> None:
+    """SunBack's own icons (sunback:solar, sunback:grid, ...) and the SunBack Live card: served once, and loaded with
+    Home Assistant's pages (no dashboard resource to add by hand)."""
+    if hass.data.get("sunback_frontend"):
+        return
+    hass.data["sunback_frontend"] = True
+    try:
+        from homeassistant.components.frontend import add_extra_js_url
+        from homeassistant.components.http import StaticPathConfig
+        folder = Path(__file__).parent / "frontend"
+        await hass.http.async_register_static_paths([StaticPathConfig(f"{STATIC_URL}/{f}", str(folder / f), True) for f in FRONTEND_FILES])
+        for f in FRONTEND_FILES:
+            add_extra_js_url(hass, f"{STATIC_URL}/{f}?v={VERSION}")
+    except Exception:  # noqa: BLE001  icons and the card are extra: never stop the sensors working
+        _LOGGER.exception("Couldn't load SunBack's icons and Live card")
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    await _frontend(hass)
     coordinator = SunBackCoordinator(hass, SunBackApi(async_get_clientsession(hass), entry.data[CONF_KEY]))
     await coordinator.async_config_entry_first_refresh()
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = coordinator

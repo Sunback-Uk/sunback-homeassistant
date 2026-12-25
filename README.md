@@ -5,7 +5,7 @@ today, this month's saving, saved to date, payback, what's left to pay back, and
 (also in Home Assistant's statistics, for graphs). Needs SunBack Pro with your inverter connected.
 
 ## Set up
-1. In HACS, open **⋮ › Custom repositories**, add `https://github.com/mhugradar86/sunback-homeassistant` as an **Integration**, then download
+1. In HACS, open **⋮ › Custom repositories**, add `https://github.com/Sunback-Uk/sunback-homeassistant` as an **Integration**, then download
    **SunBack** and restart Home Assistant.
 2. In SunBack, open **Settings › Home Assistant** and tap **Make a key**. Copy it (it's shown once).
 3. In Home Assistant, **Settings › Devices & services › Add integration › SunBack**, and paste the key.
@@ -15,6 +15,25 @@ inverter's cloud for the parts that are due (power every 3 minutes in daylight a
 today's totals every 30 minutes; GivEnergy every 30 minutes), and nothing while the SunBack app is open, so Home
 Assistant never uses up your Sunsynk, Fox ESS or GivEnergy allowance. If you revoke the key or make a new one,
 Home Assistant asks you for the new one.
+
+## SunBack Live card
+SunBack's Live picture (solar, battery, grid and home, with the moving arrows) comes with the integration: there's
+nothing to download or add as a resource. Edit a dashboard, tap **Add card** and choose **SunBack Live**, or in YAML:
+
+```yaml
+type: custom:sunback-live-card
+```
+
+It draws from the SunBack sensors Home Assistant already has, so it never asks SunBack for anything extra. With more
+than one SunBack account, it shows the first one; add `entry_id:` with another account's config entry ID to show
+that one.
+
+## Icons
+The sensors use SunBack's own icons, the same drawings as the app: the sun (the moon when there's no solar), battery
+(a bolt while charging, a pause sign while still), grid, home and payback. They're also there for your own cards as
+`sunback:solar`, `sunback:night`, `sunback:flow`, `sunback:battery`, `sunback:grid`, `sunback:home`, `sunback:charge`,
+`sunback:battery-use`, `sunback:pause`, `sunback:payback`, `sunback:history` and `sunback:control`. You can still
+pick a different icon for any sensor in Home Assistant. After updating, refresh your browser once to see them.
 
 ## Control
 The `sunback.control` service (charge, use, pause, put back) only works once SunBack opens Control to members. It

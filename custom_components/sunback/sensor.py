@@ -28,11 +28,17 @@ class SunBackSensor(CoordinatorEntity[SunBackCoordinator], SensorEntity):
         self._d = d
         self._attr_unique_id = f"{entry.unique_id}_{d.key}"
         self._attr_name = d.name
+        # Not for names (the name above wins): it's how the SunBack Live card finds this member's sensors whatever
+        # their entity IDs are (Home Assistant shares translation_key with its pages)
+        self._attr_translation_key = d.key
         self._attr_native_unit_of_measurement = d.unit
         self._attr_device_class = SensorDeviceClass(d.device_class) if d.device_class else None
         self._attr_state_class = SensorStateClass(d.state_class) if d.state_class else None
-        self._attr_icon = d.icon
         self._attr_device_info = DeviceInfo(identifiers={(DOMAIN, str(entry.unique_id))}, name=NAME, manufacturer=NAME, configuration_url="https://sunback.co.uk/#set-ha")
+
+    @property
+    def icon(self) -> str | None:
+        return self._d.icon(self.coordinator.data) if callable(self._d.icon) else self._d.icon
 
     @property
     def native_value(self) -> Any:
