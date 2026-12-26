@@ -137,10 +137,52 @@ def _control_icon(state: dict[str, Any] | None) -> str:
 
 def _control_attrs(state: dict[str, Any] | None) -> dict[str, Any]:
     a = _get(state, "control_active") or {}
-    return {"kind": a.get("kind"), "battery_level": a.get("pct"), "ends_at": a.get("ends_at"), "confirmed": a.get("result") == "confirmed" if a else None}
+    # The inverter's time slot running now (HH:MM, UK time): Duration "slot" ends at slot_end
+    slot = _get(state, "control_slot") or {}
+    return {"kind": a.get("kind"), "battery_level": a.get("pct"), "ends_at": a.get("ends_at"), "confirmed": a.get("result") == "confirmed" if a else None,
+            "slot_start": slot.get("start"), "slot_end": slot.get("end")}
 
 
 CONTROL_SENSOR = Sensor("control", "Control", None, None, None, control_text, _control_icon, _control_attrs)
+
+# ---- Octopus's extra slots (26-Dec-2026): Intelligent Go members with Octopus connected ----
+def _extra(state: dict[str, Any] | None, now: datetime | None = None) -> tuple[dict[str, Any] | None, bool]:
+    """The extra slot running now, else the next one: (slot, running now)."""
+    now = now or datetime.now(UK)
+    for s in (_get(state, "octopus_extra", "slots") or []):
+        try:
+            start, end = (datetime.fromisoformat(str(s[k]).replace("Z", "+00:00")) for k in ("start", "end"))
+        except (KeyError, ValueError):
+            continue
+        if end > now:
+            return s, start <= now
+    return None, False
+
+
+def extra_text(state: dict[str, Any] | None, now: datetime | None = None) -> str | None:
+    """The Octopus extra slot sensor: "Now until 15:30", "Today 14:00–15:30", "Tomorrow 01:00–02:00" or "None planned".
+    Unknown (None) when SunBack didn't say. Never "cheap": Octopus's bill says whether it was."""
+    if not _get(state, "octopus_extra"):
+        return None
+    now = now or datetime.now(UK)
+    s, running = _extra(state, now)
+    if not s:
+        return "None planned"
+    if running:
+        return f"Now until {_hm(s['end'])}"
+    day = datetime.fromisoformat(str(s["start"]).replace("Z", "+00:00")).astimezone(UK).date()
+    when = "Today" if day == now.astimezone(UK).date() else "Tomorrow" if day == now.astimezone(UK).date() + timedelta(days=1) else day.strftime("%d-%b")
+    return f"{when} {_hm(s['start'])}–{_hm(s['end'])}"
+
+
+def _extra_attrs(state: dict[str, Any] | None) -> dict[str, Any]:
+    s, running = _extra(state)
+    return {"starts_at": (s or {}).get("start"), "ends_at": (s or {}).get("end"), "active": running,
+            "slots": [{"start": x.get("start"), "end": x.get("end")} for x in (_get(state, "octopus_extra", "slots") or [])],
+            "checked_at": _get(state, "octopus_extra", "checked_at")}
+
+
+EXTRA_SENSOR = Sensor("octopus_extra", "Octopus extra slot", None, None, None, extra_text, "sunback:grid", _extra_attrs)
 
 _DONE = {"charge": "charging from the grid", "use": "using your battery", "pause": "battery paused"}
 _DIDNT = {"charge": "charge your battery", "use": "use your battery", "pause": "pause your battery", "put_back": "put your settings back", "end": "put your settings back"}
