@@ -12,12 +12,22 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, NAME
 from .coordinator import SunBackCoordinator
-from .data import MONTH_SENSORS, SENSORS, Sensor
+from .data import CONTROL_SENSOR, MONTH_SENSORS, SENSORS, Sensor
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, add: AddEntitiesCallback) -> None:
     coordinator: SunBackCoordinator = hass.data[DOMAIN][entry.entry_id]
     add(SunBackSensor(coordinator, entry, d) for d in SENSORS + MONTH_SENSORS)
+
+    # The Control sensor only once SunBack says Control is open to the member (at set-up or later, no restart needed)
+    added: list[bool] = []
+
+    def control() -> None:
+        if not added and (coordinator.data or {}).get("control"):
+            added.append(True)
+            add([SunBackSensor(coordinator, entry, CONTROL_SENSOR)])
+    control()
+    entry.async_on_unload(coordinator.async_add_listener(control))
 
 
 class SunBackSensor(CoordinatorEntity[SunBackCoordinator], SensorEntity):

@@ -6,6 +6,7 @@ once SunBack opens Control to members.
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 from pathlib import Path
 
@@ -17,9 +18,10 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .api import SunBackApi, SunBackError, SunBackRefused
+from .api import SunBackApi, SunBackError, SunBackRefused, SunBackWait
 from .const import CONF_KEY, CONTROL_DURATIONS, CONTROL_KINDS, DOMAIN, FRONTEND_FILES, STATIC_URL, VERSION
 from .coordinator import SunBackCoordinator
+from .data import control_after, control_note
 
 PLATFORMS = [Platform.SENSOR]
 
@@ -29,6 +31,9 @@ CONTROL_SCHEMA = vol.Schema({
     vol.Optional("duration", default="hour"): vol.In(CONTROL_DURATIONS),
     vol.Optional("entry_id"): cv.string,
 })
+# SunBack takes one call a minute per key, and the figures use it every 65 seconds: a change waits out the minute
+# (SunBack says how long) and tries again, at most this many times in all
+CONTROL_TRIES = 3
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -75,15 +80,43 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             c = coords.get(call.data.get("entry_id")) if call.data.get("entry_id") else next(iter(coords.values()), None)
             if c is None:
                 raise HomeAssistantError("SunBack isn't set up")
+            kind, pct = call.data["kind"], call.data.get("pct")
+
+            def note(reply: dict | None, error: str | None = None) -> None:
+                # Each change says how it went (a script run from a dashboard only shows Idle); one at a time, the
+                # newest replacing the last
+                title, message = control_note(kind, pct, reply, error)
+                try:
+                    from homeassistant.components import persistent_notification
+                    persistent_notification.async_create(hass, message, title=title, notification_id="sunback_control")
+                except Exception:  # noqa: BLE001  the notification is extra: never hide what SunBack answered
+                    _LOGGER.exception("Couldn't show SunBack's Control notification")
+
+            def failed(error: str) -> HomeAssistantError:
+                note(None, error)
+                return HomeAssistantError(error)
             # SunBack checks again, but there's no point asking while it says Control isn't open
             if not (c.data or {}).get("control"):
-                raise HomeAssistantError("Control from Home Assistant isn't open yet. SunBack will say on What's new when it is.")
-            try:
-                return await c.api.control(call.data["kind"], call.data.get("pct"), call.data.get("duration"))
-            except SunBackRefused as err:
-                raise HomeAssistantError(str(err)) from err
-            except SunBackError as err:
-                raise HomeAssistantError(f"SunBack couldn't make the change: {err}") from err
+                raise failed("Control from Home Assistant isn't open yet. SunBack will say on What's new when it is.")
+            for tries in range(1, CONTROL_TRIES + 1):
+                try:
+                    reply = await c.api.control(kind, pct, call.data.get("duration"))
+                    break
+                except SunBackWait as err:
+                    if tries == CONTROL_TRIES:
+                        raise failed("SunBack was busy reading your figures. Try again in a minute.") from err
+                    await asyncio.sleep(min(max(err.retry, 1), 61))
+                except SunBackRefused as err:
+                    raise failed(str(err)) from err
+                except SunBackError as err:
+                    raise failed(f"SunBack couldn't make the change: {err}") from err
+            note(reply)
+            # The Control sensor shows the change now, not at the next reading (which this also puts back a full
+            # interval, so it doesn't run into the call just made)
+            known, active = control_after(kind, pct, reply)
+            if known and c.data is not None:
+                c.async_set_updated_data({**c.data, "control_active": active})
+            return reply
         hass.services.async_register(DOMAIN, "control", control, schema=CONTROL_SCHEMA, supports_response=SupportsResponse.OPTIONAL)
     return True
 

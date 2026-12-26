@@ -31,7 +31,7 @@
       "fields": {
         "kind": { "name": "Change", "description": "charge, use, pause, put_back (your original settings) or end (put back now)" },
         "pct": { "name": "Battery %", "description": "For charge and use: the battery level" },
-        "duration": { "name": "How long", "description": "hour, slot (to the end of this time slot), keep (until you put it back) or today" },
+        "duration": { "name": "How long", "description": "hour, slot (to the end of this time slot) or keep (until you put it back)" },
         "entry_id": { "name": "SunBack account", "description": "Only if you have more than one" }
       }
     }

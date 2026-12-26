@@ -15,7 +15,7 @@ control:
       default: hour
       selector:
         select:
-          options: ["hour", "slot", "keep", "today"]
+          options: ["hour", "slot", "keep"]
     entry_id:
       selector:
         config_entry:

@@ -2,7 +2,7 @@
 
 DOMAIN = "sunback"
 NAME = "SunBack"
-VERSION = "0.1.4"  # as manifest.json; also makes browsers fetch the icons again after an update
+VERSION = "0.1.5"  # as manifest.json; also makes browsers fetch the icons again after an update
 
 # SunBack's own icons and the SunBack Live card (frontend/), served by Home Assistant and loaded with its pages, so
 # members add nothing by hand
@@ -23,4 +23,4 @@ POLL_SECONDS = 65
 
 # Quick actions from Home Assistant (off until SunBack opens Control to members)
 CONTROL_KINDS = ("charge", "use", "pause", "put_back", "end")
-CONTROL_DURATIONS = ("hour", "slot", "keep", "today")
+CONTROL_DURATIONS = ("hour", "slot", "keep")  # quick actions, as control/index.ts DURATIONS

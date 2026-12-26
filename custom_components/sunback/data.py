@@ -92,6 +92,100 @@ SENSORS: tuple[Sensor, ...] = (
 )
 
 
+# ---- Control from Home Assistant (26-Dec-2026): what's running, and what a change did ----
+def _hm(iso: str | None) -> str | None:
+    """An ISO time as HH:MM in the UK."""
+    try:
+        return datetime.fromisoformat(str(iso).replace("Z", "+00:00")).astimezone(UK).strftime("%H:%M") if iso else None
+    except ValueError:
+        return None
+
+
+def _until(ends_at: str | None) -> str:
+    hm = _hm(ends_at)
+    return f"until {hm}" if hm else "until you put it back"
+
+
+def control_text(state: dict[str, Any] | None) -> str | None:
+    """The Control sensor: the change SunBack has running, as Control's screen says it. Unknown (None) while Control
+    isn't open, or when SunBack didn't say."""
+    if not _get(state, "control") or "control_active" not in (state or {}):
+        return None
+    a = state["control_active"]
+    if not a:
+        return "Nothing running"
+    kind, pct, until = a.get("kind"), a.get("pct"), _until(a.get("ends_at"))
+    if kind == "charge":
+        text = f"Charging to {pct}% {until}" if pct is not None else f"Charging from the grid {until}"
+    elif kind == "use":
+        text = f"Using battery to {pct}% {until}" if pct is not None else f"Using battery {until}"
+    elif kind == "pause":
+        text = f"Paused {until}"
+    elif kind == "extra":
+        text = f"Cheap-rate slot {until}"
+    elif kind == "schedule":
+        text = "Schedule changed until midnight"
+    else:
+        text = f"Change running {until}"
+    return text if a.get("result") == "confirmed" else text + " (not confirmed)"
+
+
+def _control_icon(state: dict[str, Any] | None) -> str:
+    kind = (_get(state, "control_active") or {}).get("kind") if _get(state, "control") else None
+    return {"charge": "sunback:charge", "use": "sunback:battery-use", "pause": "sunback:pause"}.get(kind, "sunback:control")
+
+
+def _control_attrs(state: dict[str, Any] | None) -> dict[str, Any]:
+    a = _get(state, "control_active") or {}
+    return {"kind": a.get("kind"), "battery_level": a.get("pct"), "ends_at": a.get("ends_at"), "confirmed": a.get("result") == "confirmed" if a else None}
+
+
+CONTROL_SENSOR = Sensor("control", "Control", None, None, None, control_text, _control_icon, _control_attrs)
+
+_DONE = {"charge": "charging from the grid", "use": "using your battery", "pause": "battery paused"}
+_DIDNT = {"charge": "charge your battery", "use": "use your battery", "pause": "pause your battery", "put_back": "put your settings back", "end": "put your settings back"}
+_SENT = {"charge": "charge", "use": "use battery", "pause": "pause"}
+
+
+def control_note(kind: str, pct: int | None, reply: dict[str, Any] | None, error: str | None = None) -> tuple[str, str]:
+    """The notification after a Control change from Home Assistant: (title, message). reply: SunBack's answer to the
+    change; error: why it didn't happen (SunBack's own words where it gave them)."""
+    if error is not None:
+        return "SunBack didn’t " + _DIDNT.get(kind, "make the change"), error
+    result = (reply or {}).get("result")
+    confirmed = result == "confirmed"
+    if kind in ("put_back", "end"):
+        if result == "nothing":
+            return "SunBack: nothing to put back", "SunBack had no change running, so your settings are as they were."
+        if confirmed:
+            return "SunBack: settings put back", "Your original inverter settings are back."
+        return "SunBack: put back sent", "Sunsynk hasn’t shown it yet. Check Control in the SunBack app."
+    if not confirmed:
+        return "SunBack: " + _SENT.get(kind, "change") + " sent", "Sunsynk hasn’t shown the change yet. Check Control in the SunBack app."
+    hm = _hm((reply or {}).get("ends_at"))
+    then = f"until {hm}. SunBack puts your settings back then." if hm else "until you put it back."
+    if kind == "charge":
+        what = f"Charging to {pct}% " if pct is not None else "Charging from the grid "
+    elif kind == "use":
+        what = f"Using your battery down to {pct}% " if pct is not None else "Using your battery "
+    elif kind == "pause":
+        what = "Your battery is paused "
+    else:
+        what = "Changed "
+    return "SunBack: " + _DONE.get(kind, "change made"), what + then
+
+
+def control_after(kind: str, pct: int | None, reply: dict[str, Any]) -> tuple[bool, dict[str, Any] | None]:
+    """What the Control sensor shows straight after a change, until SunBack's next reading: (known, running change).
+    A put back Sunsynk hasn't shown yet leaves the sensor as it was (known False)."""
+    result = reply.get("result")
+    if kind in ("put_back", "end"):
+        return (result in ("confirmed", "nothing"), None)
+    if result in ("sent", "confirmed", "unknown"):
+        return (True, {"kind": kind, "ends_at": reply.get("ends_at"), "result": result, "pct": pct if kind != "pause" else None})
+    return (False, None)
+
+
 def last_month(state: dict[str, Any] | None, today: str) -> dict[str, Any] | None:
     """Last month's totals (the month before today's)."""
     rows = [m for m in (_get(state, "history", "months") or []) if m.get("month", "") < today[:7]]
