@@ -38,3 +38,24 @@ pick a different icon for any sensor in Home Assistant. After updating, refresh 
 ## Control
 The `sunback.control` service (charge, use, pause, put back) only works once SunBack opens Control to members. It
 goes through SunBack's Control, with the same terms, checks and log as the app.
+
+- **How long:** `hour`, `slot` (to the end of this time slot) or `keep` (until you put it back).
+- **How it went:** each change shows a notification: done (with when SunBack puts your settings back), sent but not
+  yet shown by the inverter, or why SunBack didn't make it. SunBack takes one call a minute, so a change made just
+  after a reading waits up to a minute before it's sent.
+- **What's running:** a Control sensor on the SunBack device, such as "Paused until 02:09" or "Nothing running". It
+  appears once Control is open to you.
+- **In a script:** the service returns SunBack's answer, for example:
+
+```yaml
+- action: sunback.control
+  data:
+    kind: pause
+    duration: hour
+  response_variable: sunback
+- if: "{{ sunback.result != 'confirmed' }}"
+  then:
+    - action: notify.mobile_app_my_phone
+      data:
+        message: "The pause hasn't shown on the inverter yet"
+```
