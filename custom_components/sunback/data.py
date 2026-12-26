@@ -139,8 +139,10 @@ def _control_attrs(state: dict[str, Any] | None) -> dict[str, Any]:
     a = _get(state, "control_active") or {}
     # The inverter's time slot running now (HH:MM, UK time): Duration "slot" ends at slot_end
     slot = _get(state, "control_slot") or {}
+    # Every time slot, as SunBack's Schedule view shows them, and when those settings were read
+    sched = _get(state, "control_schedule") or {}
     return {"kind": a.get("kind"), "battery_level": a.get("pct"), "ends_at": a.get("ends_at"), "confirmed": a.get("result") == "confirmed" if a else None,
-            "slot_start": slot.get("start"), "slot_end": slot.get("end")}
+            "slot_start": slot.get("start"), "slot_end": slot.get("end"), "schedule": sched.get("slots") or [], "schedule_at": sched.get("at")}
 
 
 CONTROL_SENSOR = Sensor("control", "Control", None, None, None, control_text, _control_icon, _control_attrs)

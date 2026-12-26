@@ -2,7 +2,7 @@
 
 DOMAIN = "sunback"
 NAME = "SunBack"
-VERSION = "0.1.6"  # as manifest.json; also makes browsers fetch the icons again after an update
+VERSION = "0.1.7"  # as manifest.json; also makes browsers fetch the icons again after an update
 
 # SunBack's own icons and the SunBack Live card (frontend/), served by Home Assistant and loaded with its pages, so
 # members add nothing by hand

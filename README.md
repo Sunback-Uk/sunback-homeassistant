@@ -70,7 +70,9 @@ goes through SunBack's Control, with the same terms, checks and log as the app.
   appears once Control is open to you. Its `slot_start` and `slot_end` attributes give the inverter's time slot
   running now (UK time, such as "12:00" and "16:00"); `slot` changes end at `slot_end`. They come from the settings
   SunBack read at your last change, so they're empty until your first change, and if you change your slot times in
-  Sunsynk's app they catch up at your next change from SunBack.
+  Sunsynk's app they catch up at your next change from SunBack. Its `schedule` attribute lists every time slot as
+  SunBack's Schedule view shows it (`start`, `end`, `mode`, `label` such as "Charge from grid", `pct` and `detail`
+  such as "to 100%"), from the same settings; `schedule_at` says when they were read.
 - **In a script:** the service returns SunBack's answer, for example:
 
 ```yaml
